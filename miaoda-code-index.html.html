@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>测测你最吸引什么样的恋人 · 趣味人格测试</title>
+<style>
+  :root{
+    --ink:#2b2420;
+    --ink-soft:#5a4f46;
+    --paper:#f6f0e4;
+    --paper-2:#efe5d0;
+    --gold:#b8894a;
+    --gold-light:#d9b376;
+    --cinnabar:#a84432;
+    --cinnabar-soft:#c26a55;
+    --jade:#5c7a6a;
+    --line:rgba(184,137,74,.35);
+    --shadow:0 18px 40px rgba(60,40,20,.18);
+    --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(184,137,74,.18), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(168,68,50,.12), transparent 60%),
+      linear-gradient(180deg,#f3ead6 0%,#efe3c9 100%);
+    min-height:100vh;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  /* 背景纹理 */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(184,137,74,.05) 0 2px, transparent 2px 14px),
+      repeating-linear-gradient(-45deg, rgba(168,68,50,.04) 0 2px, transparent 2px 18px);
+    z-index:0;
+  }
+  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:24px 18px 60px;}
+  /* 电脑端加宽 */
+  @media (min-width:900px){
+    .wrap{max-width:980px;padding:40px 32px 80px;}
+    .card{padding:44px 48px;}
+    .hero h1{font-size:38px;letter-spacing:4px;}
+    .hero .desc{font-size:16px;max-width:560px;}
+    .q-title{font-size:24px;min-height:72px;}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .option{margin-bottom:0;padding:18px 20px;font-size:16.5px;}
+    .result-name{font-size:36px;}
+    .result-quote{font-size:19px;}
+    .result-block p,.result-block li{font-size:16.5px;}
+  }
+
+  /* 通用卡片 */
+  .card{
+    background:linear-gradient(180deg,#fbf5e6,#f2e6c9);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:30px 26px;
+    position:relative;
+  }
+  .card::after{
+    content:"";position:absolute;inset:10px;border:1px dashed rgba(184,137,74,.35);
+    border-radius:16px;pointer-events:none;
+  }
+
+  /* 首页 */
+  .hero{text-align:center;padding:48px 26px 38px;}
+  .seal{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:74px;height:74px;border-radius:14px;background:var(--cinnabar);
+    color:#fbf1dc;font-size:30px;letter-spacing:2px;
+    box-shadow:0 8px 18px rgba(168,68,50,.35);margin-bottom:22px;
+    transform:rotate(-4deg);
+  }
+  .hero h1{font-size:30px;letter-spacing:3px;margin-bottom:12px;color:var(--ink);}
+  .hero .sub{font-size:15px;color:var(--ink-soft);margin-bottom:8px;}
+  .hero .desc{font-size:14px;color:var(--ink-soft);max-width:480px;margin:0 auto 26px;}
+  .meta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px;}
+  .chip{
+    font-size:13px;padding:6px 14px;border-radius:999px;
+    background:rgba(184,137,74,.14);color:var(--gold);border:1px solid var(--line);
+  }
+
+  .btn{
+    display:inline-block;border:none;cursor:pointer;font-family:inherit;
+    padding:14px 38px;font-size:17px;letter-spacing:2px;border-radius:999px;
+    background:linear-gradient(135deg,var(--cinnabar),#8f3525);color:#fbf1dc;
+    box-shadow:0 10px 22px rgba(168,68,50,.35);transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(168,68,50,.45);}
+  .btn.ghost{
+    background:transparent;color:var(--cinnabar);border:1.5px solid var(--cinnabar);
+    box-shadow:none;
+  }
+  .btn-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+  .notice{
+    margin-top:22px;font-size:12.5px;color:#8a7a6a;text-align:center;
+  }
+
+  /* 答题页 */
+  .quiz-top{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+  .progress-wrap{flex:1;height:10px;background:rgba(184,137,74,.18);border-radius:999px;overflow:hidden;}
+  .progress-bar{
+    height:100%;width:0;background:linear-gradient(90deg,var(--gold-light),var(--cinnabar));
+    border-radius:999px;transition:width .45s cubic-bezier(.22,.8,.36,1);
+  }
+  .progress-num{font-size:13px;color:var(--ink-soft);white-space:nowrap;}
+
+  .q-card{animation:slideIn .45s ease;}
+  @keyframes slideIn{
+    from{opacity:0;transform:translateX(28px);}
+    to{opacity:1;transform:translateX(0);}
+  }
+  @keyframes slideOut{
+    from{opacity:1;transform:translateX(0);}
+    to{opacity:0;transform:translateX(-28px);}
+  }
+  .q-lead{font-size:13px;color:var(--gold);letter-spacing:2px;margin-bottom:8px;}
+  .q-title{font-size:20px;line-height:1.7;margin-bottom:22px;min-height:60px;}
+
+  .option{
+    display:block;width:100%;text-align:left;font-family:inherit;
+    background:#fff9ec;border:1.5px solid rgba(184,137,74,.35);
+    border-radius:16px;padding:15px 18px;margin-bottom:12px;
+    font-size:15.5px;color:var(--ink);cursor:pointer;
+    transition:all .2s ease;
+  }
+  .option:hover{border-color:var(--gold);background:#fff3da;transform:translateY(-1px);}
+  .option.selected{
+    border-color:var(--cinnabar);background:linear-gradient(135deg,#fbe9d7,#f7d9c4);
+    box-shadow:0 6px 16px rgba(168,68,50,.18);
+  }
+  .option .tag{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;border-radius:50%;background:rgba(184,137,74,.18);
+    color:var(--gold);font-size:13px;margin-right:10px;font-weight:bold;
+  }
+  .option.selected .tag{background:var(--cinnabar);color:#fff;}
+
+  .quiz-nav{display:flex;justify-content:space-between;margin-top:20px;gap:12px;}
+  .nav-btn{
+    font-family:inherit;font-size:15px;padding:10px 22px;border-radius:999px;
+    border:1.5px solid var(--line);background:transparent;color:var(--ink-soft);cursor:pointer;
+  }
+  .nav-btn:disabled{opacity:.35;cursor:not-allowed;}
+
+  /* 结果页 */
+  .result-hero{text-align:center;padding:40px 24px 28px;}
+  .result-seal{
+    width:96px;height:96px;margin:0 auto 18px;border-radius:18px;
+    background:linear-gradient(135deg,var(--cinnabar),#7e2c1e);
+    color:#fbf1dc;display:flex;align-items:center;justify-content:center;
+    font-size:40px;letter-spacing:3px;transform:rotate(-3deg);
+    box-shadow:0 12px 26px rgba(168,68,50,.35);
+  }
+  .result-type{font-size:14px;color:var(--gold);letter-spacing:3px;margin-bottom:8px;}
+  .result-name{font-size:30px;letter-spacing:3px;margin-bottom:10px;}
+  .result-quote{
+    font-size:17px;color:var(--cinnabar);font-style:italic;
+    max-width:460px;margin:0 auto 10px;
+  }
+  .result-block{margin-top:22px;text-align:left;}
+  .result-block h3{
+    font-size:17px;color:var(--cinnabar);letter-spacing:2px;margin-bottom:10px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .result-block h3::before{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg);}
+  .result-block p, .result-block li{font-size:15px;color:var(--ink-soft);}
+  .result-block ul{padding-left:22px;}
+  .result-block li{margin-bottom:6px;}
+  .tag-cloud{display:flex;flex-wrap:wrap;gap:8px;}
+  .tag-cloud span{
+    font-size:13px;padding:6px 14px;border-radius:999px;
+    background:rgba(92,122,106,.15);color:var(--jade);border:1px solid rgba(92,122,106,.35);
+  }
+  .egg{
+    margin-top:24px;padding:18px;border-radius:16px;
+    background:linear-gradient(135deg,#fbf1dc,#f3e0bd);
+    border:1px dashed var(--gold);font-size:14.5px;color:var(--ink-soft);
+  }
+  .share-tip{text-align:center;font-size:12.5px;color:#9c8a77;margin-top:14px;}
+  .actions{margin-top:28px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+  /* 音乐开关 */
+  .music-btn{
+    position:fixed;top:18px;right:18px;z-index:50;
+    width:46px;height:46px;border-radius:50%;
+    background:linear-gradient(135deg,#fbf1dc,#f0dcaf);
+    border:1px solid var(--gold);color:var(--cinnabar);
+    font-size:20px;cursor:pointer;box-shadow:0 8px 18px rgba(184,137,74,.3);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .2s ease;
+  }
+  .music-btn:hover{transform:scale(1.08);}
+  .music-btn.playing{animation:spin 6s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* 页脚 */
+  .footer{text-align:center;margin-top:30px;font-size:12px;color:#9c8a77;}
+
+  /* 响应式 */
+  @media (max-width:480px){
+    .wrap{padding:18px 12px 50px;}
+    .card{padding:24px 18px;}
+    .hero h1{font-size:25px;letter-spacing:2px;}
+    .result-name{font-size:25px;}
+    .q-title{font-size:18px;}
+    .option{padding:13px 15px;font-size:15px;}
+    .btn{padding:13px 30px;font-size:16px;}
+  }
+
+  /* 切换动画类 */
+  .fade-out{animation:slideOut .35s ease forwards;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<button class="music-btn" id="musicBtn" title="背景音乐">♪</button>
+<div class="wrap">
+
+  <!-- 首页 -->
+  <section id="home" class="card hero">
+    <div class="seal">缘</div>
+    <h1>测测你最吸引什么样的恋人</h1>
+    <p class="sub">40 道日常小选择 · 看见你身上的磁场</p>
+    <p class="desc">
+      这不是历史考试，也不是专业心理诊断，只是一场轻松好玩的趣味人格测试。
+      从你的生活习惯、处事方式、情绪反应里，看看最容易被你吸引的是哪一类恋人。
+    </p>
+    <div class="meta-row">
+      <span class="chip">40 道单选</span>
+      <span class="chip">约 3 分钟</span>
+      <span class="chip">趣味娱乐</span>
+    </div>
+    <button class="btn" onclick="startQuiz()">开始测试</button>
+    <p class="notice">本测试仅供娱乐，结果不代表真实情感结论。</p>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="quiz" class="hidden">
+    <div class="quiz-top">
+      <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
+      <span class="progress-num" id="num">1 / 40</span>
+    </div>
+    <div class="card q-card" id="qCard">
+      <div class="q-lead" id="qLead">第一题</div>
+      <div class="q-title" id="qTitle"></div>
+      <div id="options"></div>
+      <div class="quiz-nav">
+        <button class="nav-btn" id="prevBtn" onclick="prevQ()">上一题</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextQ()">下一题</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="result" class="hidden">
+    <div class="card">
+      <div class="result-hero">
+        <div class="result-seal" id="rSeal">心</div>
+        <div class="result-type">你最吸引的恋人类型</div>
+        <div class="result-name" id="rName"></div>
+        <div class="result-quote" id="rQuote"></div>
+      </div>
+
+      <div class="result-block">
+        <h3>性格特点</h3>
+        <div class="tag-cloud" id="rTraits"></div>
+      </div>
+
+      <div class="result-block">
+        <h3>为什么 TA 会被你吸引</h3>
+        <p id="rReason"></p>
+      </div>
+
+      <div class="result-block">
+        <h3>你的隐藏优势</h3>
+        <ul id="rAdv"></ul>
+      </div>
+
+      <div class="egg">
+        <strong>趣味彩蛋：</strong><span id="rEgg"></span>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="restart()">重新测试</button>
+        <button class="btn ghost" onclick="copyResult()">复制结果去分享</button>
+      </div>
+      <p class="share-tip">截图这一整张，就可以发朋友圈 / 小红书啦 ✦</p>
+    </div>
+    <p class="footer">趣味人格测试 · 仅供娱乐，请勿过度对号入座</p>
+  </section>
+
+</div>
+
+<script>
+/* ============ 维度定义 ============
+   A 温柔陪伴型（暖男/温柔姐姐，细腻体贴）
+   B 成熟稳重型（事业型/有担当，可靠）
+   C 浪漫自由型（文艺浪漫，有趣灵魂）
+   D 热血守护型（侠客气质，勇敢护短）
+   E 理性智慧型（谋士气质，聪明冷静）
+   F 清冷留白型（隐士气质，独立有距离感）
+   G 阳光元气型（少年感，热闹有趣）
+   H 智性深度型（文人学者，精神共鸣）
+   每个选项可给多个维度加分。
+================================ */
+
+const DIMS = ["A","B","C","D","E","F","G","H"];
+
+const QUESTIONS = [
+  // 1
+  {q:"周末终于休息，你更想怎么过？",opts:[
+    {t:"窝在家里看电影、煮点好吃的，安静待着",score:{A:2}},
+    {t:"把工作和生活安排好，高效利用这一天",score:{B:2}},
+    {t:"一个人去陌生街区逛逛，随手记录生活",score:{C:2}},
+    {t:"约上朋友去爬山、骑行，动个痛快",score:{D:2}},
+  ]},
+  // 2
+  {q:"朋友难过找你倾诉，你通常第一反应是？",opts:[
+    {t:"帮 TA 分析问题，给一套可行的解决办法",score:{E:2}},
+    {t:"安静陪着，不多问，让 TA 自己缓一缓",score:{F:2}},
+    {t:"带 TA 出去吃点好的，逗 TA 开心",score:{G:2}},
+    {t:"认真听 TA 讲，陪 TA 把情绪捋清楚",score:{H:2}},
+  ]},
+  // 3
+  {q:"你收到一份没署名的礼物，第一反应？",opts:[
+    {t:"心里暖暖的，反复猜是谁送的",score:{A:2}},
+    {t:"先看看是什么，研究下怎么用最实在",score:{B:2}},
+    {t:"觉得很浪漫，想回赠一份心意",score:{C:2}},
+    {t:"直接问身边人，把心意弄清楚",score:{D:2}},
+  ]},
+  // 4
+  {q:"约会的时候，你更喜欢去哪里？",opts:[
+    {t:"提前做好攻略，把行程安排得明明白白",score:{E:2}},
+    {t:"两个人各做各的，偶尔相视一笑就很好",score:{F:2}},
+    {t:"逛夜市、探店，热热闹闹玩一天",score:{G:2}},
+    {t:"去美术馆、书店，慢慢聊精神层面的话题",score:{H:2}},
+  ]},
+  // 5
+  {q:"别人评价你，最常听到哪一句？",opts:[
+    {t:"你人真好，跟你在一起很安心",score:{A:2}},
+    {t:"你遇事靠谱，交代的事放心",score:{B:2}},
+    {t:"你很有意思，跟你待着不无聊",score:{C:2}},
+    {t:"你有股锐气，关键时刻敢站出来",score:{D:2}},
+  ]},
+  // 6
+  {q:"遇到突发矛盾，你的反应是？",opts:[
+    {t:"立刻理清事实，想办法解决问题",score:{E:2}},
+    {t:"先退后一步，冷静想清楚再说",score:{F:2}},
+    {t:"当场把话说开，不憋在心里",score:{G:2}},
+    {t:"先稳住情绪，再慢慢沟通",score:{H:2}},
+  ]},
+  // 7
+  {q:"你更被哪种生活方式吸引？",opts:[
+    {t:"稳定安稳，两个人把小日子过好",score:{A:2}},
+    {t:"有目标有事业，一起往上走",score:{B:2}},
+    {t:"自由随性，随时可以出发去看世界",score:{C:2}},
+    {t:"敢闯敢拼，活得有冲劲",score:{D:2}},
+  ]},
+  // 8
+  {q:"你表达喜欢的方式更接近？",opts:[
+    {t:"用理性的方式，记住对方的实际需求",score:{E:2}},
+    {t:"不轻易表露，用行动默默证明",score:{F:2}},
+    {t:"直接说出来，大方表达欣赏",score:{G:2}},
+    {t:"写点东西、送有格调的小礼物",score:{H:2}},
+  ]},
+  // 9
+  {q:"空闲时间你最常做的事？",opts:[
+    {t:"做饭、养花、收拾家，打理生活",score:{A:2}},
+    {t:"研究新技能、搞搞副业，提升自己",score:{B:2}},
+    {t:"看展、听音乐、记录生活里的美",score:{C:2}},
+    {t:"运动、健身、出门活动",score:{D:2}},
+  ]},
+  // 10
+  {q:"你觉得感情里最重要的是？",opts:[
+    {t:"彼此信任，遇事能一起商量",score:{E:2}},
+    {t:"保留各自空间，谁也不捆绑谁",score:{F:2}},
+    {t:"在一起开心，天天有新鲜感",score:{G:2}},
+    {t:"精神同频，能聊到一块去",score:{H:2}},
+  ]},
+  // 11
+  {q:"朋友聚会，你通常是？",opts:[
+    {t:"安静照顾大家情绪，留意细节",score:{A:2}},
+    {t:"把控节奏，把事情安排妥当",score:{B:2}},
+    {t:"聊些有趣的话题，带动气氛",score:{C:2}},
+    {t:"主动张罗，带头玩起来",score:{D:2}},
+  ]},
+  // 12
+  {q:"对方迟到很久，你会？",opts:[
+    {t:"先判断原因，再决定怎么处理",score:{E:2}},
+    {t:"自己先找事情做，等得起",score:{F:2}},
+    {t:"有点小情绪，但先问 TA 路上怎么了",score:{G:2}},
+    {t:"静静等，不轻易发作",score:{H:2}},
+  ]},
+  // 13
+  {q:"你更想要的纪念日方式？",opts:[
+    {t:"两个人安安静静吃顿饭，聊聊天",score:{A:2}},
+    {t:"提前规划好，过一个有纪念意义的日子",score:{B:2}},
+    {t:"制造惊喜，来点浪漫的仪式感",score:{C:2}},
+    {t:"出去旅行，换个环境重新认识彼此",score:{D:2}},
+  ]},
+  // 14
+  {q:"你被一个人吸引，往往是因为？",opts:[
+    {t:"TA 思路清晰，能跟你聊明白事",score:{E:2}},
+    {t:"TA 有距离感，独立又不黏人",score:{F:2}},
+    {t:"TA 阳光开朗，跟 TA 待着不累",score:{G:2}},
+    {t:"TA 有才华、有深度，灵魂有意思",score:{H:2}},
+  ]},
+  // 15
+  {q:"压力大的时候，你会？",opts:[
+    {t:"找信任的人倾诉，被安慰一下就好",score:{A:2}},
+    {t:"自己消化，把事情一件一件解决",score:{B:2}},
+    {t:"出门散心，换个环境找灵感",score:{C:2}},
+    {t:"运动出汗，把压力发泄出去",score:{D:2}},
+  ]},
+  // 16
+  {q:"你更接受哪种矛盾解决方式？",opts:[
+    {t:"就事论事，把问题彻底讲明白",score:{E:2}},
+    {t:"冷静几天，想清楚再沟通",score:{F:2}},
+    {t:"别隔夜，尽快和好",score:{G:2}},
+    {t:"先照顾情绪，再解决事情",score:{H:2}},
+  ]},
+  // 17
+  {q:"你手机相册里最多的是？",opts:[
+    {t:"生活随手拍，美食、日常、温暖瞬间",score:{A:2}},
+    {t:"学习资料、工作截图、效率记录",score:{B:2}},
+    {t:"风景、晚霞、有氛围感的画面",score:{C:2}},
+    {t:"运动、出去玩、有活力的照片",score:{D:2}},
+  ]},
+  // 18
+  {q:"如果让你选一种房间布置？",opts:[
+    {t:"简洁实用，功能分区清楚",score:{E:2}},
+    {t:"极简干净，东西越少越好",score:{F:2}},
+    {t:"明亮热闹，充满生活气息",score:{G:2}},
+    {t:"有书、有摆件，有文化氛围感",score:{H:2}},
+  ]},
+  // 19
+  {q:"你对“承诺”的看法？",opts:[
+    {t:"说到做到，答应的事一定办到",score:{A:2}},
+    {t:"不必轻易许诺，做到比说更重要",score:{B:2}},
+    {t:"愿意为心动的人认真赴约",score:{C:2}},
+    {t:"愿意为在乎的人赴汤蹈火",score:{D:2}},
+  ]},
+  // 20
+  {q:"别人误会你，你会？",opts:[
+    {t:"摆事实讲道理，把误会澄清",score:{E:2}},
+    {t:"懒得解释，懂我的人自然懂",score:{F:2}},
+    {t:"当场说清楚，不背冤枉",score:{G:2}},
+    {t:"用时间和行动慢慢证明",score:{H:2}},
+  ]},
+  // 21
+  {q:"你更喜欢的约会节奏？",opts:[
+    {t:"慢悠悠，半天只做一件事",score:{A:2}},
+    {t:"有安排有计划，充实不浪费",score:{B:2}},
+    {t:"想到哪去哪，随兴而走",score:{C:2}},
+    {t:"一起去体验新鲜刺激的事",score:{D:2}},
+  ]},
+  // 22
+  {q:"你最讨厌对方哪一点？",opts:[
+    {t:"逻辑混乱，讲不通道理",score:{E:2}},
+    {t:"控制欲强，没有边界",score:{F:2}},
+    {t:"闷闷不乐，把气氛搞沉",score:{G:2}},
+    {t:"肤浅无趣，聊不到深处",score:{H:2}},
+  ]},
+  // 23
+  {q:"看到日落晚霞，你会？",opts:[
+    {t:"想拍下来发给在意的人",score:{A:2}},
+    {t:"记下来，安排下次带家人来看",score:{B:2}},
+    {t:"静静欣赏，心里记下这一刻",score:{C:2}},
+    {t:"拉上身边人一起出去看",score:{D:2}},
+  ]},
+  // 24
+  {q:"你做决定的方式？",opts:[
+    {t:"理性分析，权衡利弊",score:{E:2}},
+    {t:"不急着决定，再想想",score:{F:2}},
+    {t:"凭直觉，想做就去做",score:{G:2}},
+    {t:"听从内心，跟着感受走",score:{H:2}},
+  ]},
+  // 25
+  {q:"你在感情里更像？",opts:[
+    {t:"照顾者，习惯多付出一点",score:{A:2}},
+    {t:"并肩伙伴，一起扛事",score:{B:2}},
+    {t:"有趣的玩伴，天天有新鲜感",score:{C:2}},
+    {t:"守护者，替对方挡事",score:{D:2}},
+  ]},
+  // 26
+  {q:"你喜欢送礼物，会送？",opts:[
+    {t:"实用、对方刚好需要的东西",score:{E:2}},
+    {t:"低调不张扬，用心就好",score:{F:2}},
+    {t:"稀奇好玩、有意思的小玩意",score:{G:2}},
+    {t:"有格调的书、唱片、艺术品",score:{H:2}},
+  ]},
+  // 27
+  {q:"团队合作里你是？",opts:[
+    {t:"照顾大家情绪，协调关系",score:{A:2}},
+    {t:"出方案、定方向的那个人",score:{B:2}},
+    {t:"活跃气氛，让大家有干劲",score:{C:2}},
+    {t:"冲在前面，敢扛事",score:{D:2}},
+  ]},
+  // 28
+  {q:"你觉得最浪漫的瞬间是？",opts:[
+    {t:"两个人一起把目标完成",score:{E:2}},
+    {t:"安静相守，不必说太多",score:{F:2}},
+    {t:"一起大笑，玩得尽兴",score:{G:2}},
+    {t:"深夜散步，聊到忘记时间",score:{H:2}},
+  ]},
+  // 29
+  {q:"你的社交电量？",opts:[
+    {t:"和喜欢的人待一起就充电",score:{A:2}},
+    {t:"社交有度，办事为主",score:{B:2}},
+    {t:"和有趣的人聊天最充电",score:{C:2}},
+    {t:"人越多越有精神",score:{D:2}},
+  ]},
+  // 30
+  {q:"你更认同哪句话？",opts:[
+    {t:"好的关系是彼此成就",score:{E:2}},
+    {t:"君子之交，淡而长久",score:{F:2}},
+    {t:"开心最重要，别想太多",score:{G:2}},
+    {t:"灵魂相认，胜过一切",score:{H:2}},
+  ]},
+  // 31
+  {q:"对方心情不好不说话，你会？",opts:[
+    {t:"默默陪在旁边，不追问",score:{A:2}},
+    {t:"等 TA 缓过来，再一起解决",score:{B:2}},
+    {t:"想办法逗 TA 开心",score:{C:2}},
+    {t:"直接问“是不是有事，跟我说”",score:{D:2}},
+  ]},
+  // 32
+  {q:"你会因为什么被打动？",opts:[
+    {t:"对方在你需要时给出可行建议",score:{E:2}},
+    {t:"对方尊重你的独处空间",score:{F:2}},
+    {t:"对方用真诚把你逗笑",score:{G:2}},
+    {t:"对方懂你说不出口的情绪",score:{H:2}},
+  ]},
+  // 33
+  {q:"旅行你更倾向？",opts:[
+    {t:"海边民宿，躺平度假",score:{A:2}},
+    {t:"攻略做足，高效打卡",score:{B:2}},
+    {t:"走哪算哪，遇见惊喜",score:{C:2}},
+    {t:"探险、徒步、挑战新鲜事",score:{D:2}},
+  ]},
+  // 34
+  {q:"你表达情绪通常？",opts:[
+    {t:"就事论事，不夹带情绪",score:{E:2}},
+    {t:"克制内敛，习惯自己消化",score:{F:2}},
+    {t:"直接表达，不藏着",score:{G:2}},
+    {t:"写下来，用文字表达",score:{H:2}},
+  ]},
+  // 35
+  {q:"你希望恋爱里的距离是？",opts:[
+    {t:"黏一点，天天想见面",score:{A:2}},
+    {t:"各自独立，彼此信任",score:{B:2}},
+    {t:"保持心动，偶尔惊喜",score:{C:2}},
+    {t:"并肩同行，一起面对",score:{D:2}},
+  ]},
+  // 36
+  {q:"你最容易被哪种特质打动？",opts:[
+    {t:"冷静理智，遇事有分寸",score:{E:2}},
+    {t:"独立清醒，不卑不亢",score:{F:2}},
+    {t:"阳光真诚，有感染力",score:{G:2}},
+    {t:"有才华、有深度、有审美",score:{H:2}},
+  ]},
+  // 37
+  {q:"你处理金钱的态度？",opts:[
+    {t:"愿意为喜欢的人花钱，不计较",score:{A:2}},
+    {t:"规划清楚，理性消费",score:{B:2}},
+    {t:"愿意为体验和审美买单",score:{C:2}},
+    {t:"该花就花，不为钱委屈自己",score:{D:2}},
+  ]},
+  // 38
+  {q:"如果和恋人吵架，你希望？",opts:[
+    {t:"把问题彻底讲明白，不留疙瘩",score:{E:2}},
+    {t:"先冷静，再好好谈",score:{F:2}},
+    {t:"别过夜，尽快和好",score:{G:2}},
+    {t:"先照顾感受，再论对错",score:{H:2}},
+  ]},
+  // 39
+  {q:"你理想的生活画面？",opts:[
+    {t:"两个人一屋三餐四季",score:{A:2}},
+    {t:"事业有成，彼此成为底气",score:{B:2}},
+    {t:"看遍世界，灵魂永远年轻",score:{C:2}},
+    {t:"闯荡四方，活得轰轰烈烈",score:{D:2}},
+  ]},
+  // 40
+  {q:"最后一题：你觉得自己最迷人的地方是？",opts:[
+    {t:"冷静聪明，遇事有分寸",score:{E:2}},
+    {t:"独立清醒，有自己的节奏",score:{F:2}},
+    {t:"真诚热烈，自带感染力",score:{G:2}},
+    {t:"有故事、有独特的精神气质",score:{H:2}},
+  ]},
+];
+
+
+
+/* ============ 结果库 ============ */
+const RESULTS = {
+  A:{
+    name:"温柔陪伴型恋人",
+    seal:"暖",
+    quote:"你一出现，就像有人把冬天的被窝换成了春天的风。",
+    traits:["温柔细腻","情绪稳定","善于倾听","让人安心","自带治愈感"],
+    reason:"你身上有一种“让人放松”的磁场：你不咄咄逼人，懂得照顾别人的情绪，会记住对方的小喜好。最容易被你吸引的，是那些在外坚强、内心却渴望被温柔接住的人，他们在你这里能卸下防备。",
+    adv:["天生的共情力，能看穿对方没说出口的委屈","细节里的体贴，比大场面更打动人","情绪稳定，是关系里最稀缺的安全感"],
+    egg:"你前世大概率是个会偷偷给人留灯的人，这辈子依然擅长在别人心里留下暖意。"
+  },
+  B:{
+    name:"成熟可靠型恋人",
+    seal:"山",
+    quote:"你不必慌，因为你本身就是一座可以依靠的山。",
+    traits:["有担当","做事靠谱","情绪克制","目标清晰","让人放心"],
+    reason:"你遇事不躲、说话算数，愿意为关系负责。最容易被你吸引的，是那些见过太多虚情假意、想要一段稳定关系的人。他们被你的“稳”吸引，觉得跟你在一起未来是看得见的。",
+    adv:["关键时刻能扛事，不临时掉线","理性解决问题，不把情绪甩给对方","对承诺认真，说到做到"],
+    egg:"你身上自带一种“长辈放心、同辈佩服”的气场，只是你自己没察觉。"
+  },
+  C:{
+    name:"浪漫有趣型恋人",
+    seal:"月",
+    quote:"你不是在过日子，你是在给生活写诗。",
+    traits:["审美在线","浪漫灵动","情绪丰富","热爱生活","自带惊喜"],
+    reason:"你对世界保持好奇，会为一朵云、一首歌、一顿饭心动。最容易被你吸引的，是那些被生活磨得有些疲惫、想要重新找回心动的人。你像一束光，把平淡日子照出颜色。",
+    adv:["永远能制造新鲜感，感情不容易腻","审美和表达力出众，自带氛围感","共情力强，能和对方灵魂同频"],
+    egg:"你随手发的一条动态，可能都藏着别人悄悄收藏的句子。"
+  },
+  D:{
+    name:"热血守护型恋人",
+    seal:"侠",
+    quote:"你护短的样子，就是最让人动心的英雄气。",
+    traits:["勇敢直率","护短讲义气","行动力强","敢爱敢恨","有少年气"],
+    reason:"你遇事敢站出来，不拐弯抹角，对自己人护得很紧。最容易被你吸引的，是那些外表独立、内心渴望被人坚定选择的人。你那句“有我在”，比任何情话都重。",
+    adv:["行动力拉满，说到就做到","护短到底，不允许自己人受委屈","真实不装，爱憎分明"],
+    egg:"朋友受委屈时，你总是第一个站出来的人，只是你觉得这是应该的。"
+  },
+  E:{
+    name:"理性智慧型恋人",
+    seal:"谋",
+    quote:"你最迷人的地方，是你脑子清楚得让人服气。",
+    traits:["冷静理智","思路清晰","洞察力强","遇事不慌","有分寸感"],
+    reason:"你不会被情绪牵着走，能把复杂的事情梳理明白。最容易被你吸引的，是那些想找一个“能聊得来、能一起解决问题”的人。你的聪明，本身就是一种吸引力。",
+    adv:["看人看事通透，不容易被套路","能和对方一起成长，互相点拨","情绪稳定，吵架就事论事"],
+    egg:"你平时随口一句分析，经常被朋友当成“军师语录”转发。"
+  },
+  F:{
+    name:"清冷留白型恋人",
+    seal:"隐",
+    quote:"你越是不纠缠，越让人想靠近一点。",
+    traits:["独立清醒","有边界感","安静自持","审美独特","不卑不亢"],
+    reason:"你不讨好、不黏人，有自己的节奏和世界。最容易被你吸引的，是那些厌倦了过度社交、想要一段有呼吸感的关系的人。你的留白，反而成了最强的吸引力。",
+    adv:["情绪自给自足，不会把安全感全押给对方","边界清晰，关系舒服不压抑","有自己的精神世界，永远不无聊"],
+    egg:"你越不主动，越有人偷偷关注你，这是你自己都没意识到的魅力。"
+  },
+  G:{
+    name:"阳光元气型恋人",
+    seal:"阳",
+    quote:"你一笑，阴天都像被你拨亮了。",
+    traits:["热情开朗","自带笑点","感染力强","热爱新鲜","真诚坦荡"],
+    reason:"你热闹、真诚、不记仇，跟你待在一起心情会变好。最容易被你吸引的，是那些性格偏内向、生活有些沉闷的人。你像小太阳，他们不自觉想被你照亮。",
+    adv:["情绪感染力强，能把快乐传给身边人","真诚不装，相处零压力","对世界保持好奇，日子永远有新鲜感"],
+    egg:"朋友聚会里，你往往是那个一到场气氛就活过来的人。"
+  },
+  H:{
+    name:"精神共鸣型恋人",
+    seal:"文",
+    quote:"别人爱你的外表，TA 爱的是你脑子里的世界。",
+    traits:["有深度","爱思考","审美高级","精神丰富","温柔克制"],
+    reason:"你爱读书、爱思考、有自己的精神角落。最容易被你吸引的，是那些不想只谈柴米油盐、渴望灵魂对话的人。他们在你这里找到了“被懂得”的感觉。",
+    adv:["精神世界丰盈，不容易被琐碎打倒","能和对方进行深度交流","审美和品味稳定，自带书卷气"],
+    egg:"你随手写的一句话，经常会被别人误以为是哪本书里摘抄的。"
+  }
+};
+
+/* ============ 状态 ============ */
+let current = 0;
+let answers = []; // 每题选择的索引
+const scores = {A:0,B:0,C:0,D:0,E:0,F:0,G:0,H:0};
+
+const homeEl = document.getElementById("home");
+const quizEl = document.getElementById("quiz");
+const resultEl = document.getElementById("result");
+const qTitle = document.getElementById("qTitle");
+const qLead = document.getElementById("qLead");
+const optionsEl = document.getElementById("options");
+const bar = document.getElementById("bar");
+const num = document.getElementById("num");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+function startQuiz(){
+  homeEl.classList.add("hidden");
+  quizEl.classList.remove("hidden");
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  DIMS.forEach(d=>scores[d]=0);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  qLead.textContent = `第 ${current+1} 题 / 共 ${QUESTIONS.length} 题`;
+  qTitle.textContent = q.q;
+  optionsEl.innerHTML = "";
+  q.opts.forEach((opt,i)=>{
+    const btn = document.createElement("button");
+    btn.className = "option" + (answers[current]===i?" selected":"");
+    btn.innerHTML = `<span class="tag">${"ABCD"[i]}</span>${opt.t}`;
+    btn.onclick = ()=>selectOption(i, btn);
+    optionsEl.appendChild(btn);
+  });
+  bar.style.width = ((current)/QUESTIONS.length*100)+"%";
+  num.textContent = `${current+1} / ${QUESTIONS.length}`;
+  prevBtn.disabled = current===0;
+  nextBtn.textContent = current===QUESTIONS.length-1 ? "查看结果" : "下一题";
+
+  // 重新播放动画
+  const card = document.getElementById("qCard");
+  card.style.animation = "none";
+  void card.offsetWidth;
+  card.style.animation = "";
+}
+
+function selectOption(i, btn){
+  answers[current] = i;
+  document.querySelectorAll(".option").forEach(o=>o.classList.remove("selected"));
+  btn.classList.add("selected");
+}
+
+function prevQ(){
+  if(current>0){ current--; renderQuestion(); }
+}
+
+function nextQ(){
+  if(answers[current]===null){
+    alert("请先选择一个选项再继续哦～");
+    return;
+  }
+  if(current<QUESTIONS.length-1){
+    current++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz(){
+  // 重新计分
+  DIMS.forEach(d=>scores[d]=0);
+  QUESTIONS.forEach((q,idx)=>{
+    const chosen = q.opts[answers[idx]];
+    if(chosen && chosen.score){
+      Object.entries(chosen.score).forEach(([k,v])=>scores[k]+=v);
+    }
+  });
+  // 取最高分维度
+  let maxDim = DIMS[0], maxVal = scores[DIMS[0]];
+  DIMS.forEach(d=>{ if(scores[d]>maxVal){maxVal=scores[d];maxDim=d;} });
+  showResult(maxDim);
+}
+
+function showResult(dim){
+  const r = RESULTS[dim];
+  quizEl.classList.add("hidden");
+  resultEl.classList.remove("hidden");
+  document.getElementById("rSeal").textContent = r.seal;
+  document.getElementById("rName").textContent = r.name;
+  document.getElementById("rQuote").textContent = "「" + r.quote + "」";
+  document.getElementById("rReason").textContent = r.reason;
+  document.getElementById("rEgg").textContent = r.egg;
+
+  const traitsEl = document.getElementById("rTraits");
+  traitsEl.innerHTML = "";
+  r.traits.forEach(t=>{
+    const s = document.createElement("span");
+    s.textContent = t;
+    traitsEl.appendChild(s);
+  });
+  const advEl = document.getElementById("rAdv");
+  advEl.innerHTML = "";
+  r.adv.forEach(a=>{
+    const li = document.createElement("li");
+    li.textContent = a;
+    advEl.appendChild(li);
+  });
+  bar.style.width = "100%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function restart(){
+  resultEl.classList.add("hidden");
+  homeEl.classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function copyResult(){
+  const r = RESULTS[Object.keys(RESULTS).find(k=>RESULTS[k].name===document.getElementById("rName").textContent)];
+  const text =
+`【测测你最吸引什么样的恋人】
+我的结果：${r.name}
+${r.quote}
+性格特点：${r.traits.join("、")}
+为什么 TA 会被我吸引：${r.reason}
+隐藏优势：${r.adv.join("；")}
+彩蛋：${r.egg}
+
+（趣味测试，仅供娱乐）`;
+  navigator.clipboard.writeText(text).then(()=>{
+    alert("结果已复制，快去粘贴分享吧！");
+  }).catch(()=>{
+    prompt("复制下面文字去分享：", text);
+  });
+}
+
+/* ============ 背景音乐（内置合成，无需外部文件） ============ */
+const musicBtn = document.getElementById("musicBtn");
+let audioCtx = null, musicPlaying = false, musicTimer = null;
+// 一段温柔恋爱感旋律（大调，甜而不腻），C 大调
+const MELODY = [
+  [523.25,0.8], // C4
+  [659.25,0.8], // E4
+  [783.99,1.2], // G4
+  [659.25,0.8],
+  [587.33,0.8], // D4
+  [659.25,1.2],
+  [523.25,1.6],
+  [587.33,0.8],
+  [659.25,0.8],
+  [783.99,1.2],
+  [880.00,0.8], // A5
+  [783.99,0.8],
+  [659.25,1.6],
+  [523.25,0.8],
+  [587.33,0.8],
+  [659.25,1.2],
+  [523.25,2.0]
+];
+
+function playNote(freq, dur, when, gainVal){
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "triangle";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, when);
+  gain.gain.linearRampToValueAtTime(gainVal, when + 0.12);
+  gain.gain.exponentialRampToValueAtTime(0.001, when + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(when);
+  osc.stop(when + dur + 0.1);
+}
+
+function startMusic(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  audioCtx.resume();
+  let when = audioCtx.currentTime + 0.1;
+  MELODY.forEach(([f,d])=>{
+    playNote(f, d, when, 0.16);
+    playNote(f*2, d, when, 0.05); // 高八度点缀，更甜
+    playNote(f*0.5, d, when, 0.07); // 低八度衬底
+    when += d;
+  });
+  const total = MELODY.reduce((s,[,d])=>s+d,0);
+  musicTimer = setTimeout(startMusic, total*1000);
+}
+
+function stopMusic(){
+  if(musicTimer){clearTimeout(musicTimer);musicTimer=null;}
+  if(audioCtx){audioCtx.close();audioCtx=null;}
+}
+
+musicBtn.addEventListener("click", ()=>{
+  musicPlaying = !musicPlaying;
+  if(musicPlaying){
+    startMusic();
+    musicBtn.classList.add("playing");
+    musicBtn.textContent = "♫";
+  }else{
+    stopMusic();
+    musicBtn.classList.remove("playing");
+    musicBtn.textContent = "♪";
+  }
+});
+</script>
+</body>
+</html>
